@@ -97,7 +97,10 @@ The `dryRun` input selects Renovate's dry-run mode for that run:
 - `full` — a complete dry run: logs what would happen without pushing branches, opening PRs, or
   writing the Dependency Dashboard issue
 
-The scheduled run (every 6 hours, `0 */6 * * *`) never sets a dry-run mode.
+The scheduled run (hourly at 17 minutes past, `17 * * * *`) never sets a dry-run mode. GitHub runs
+schedules best effort and drops runs under load, busiest at the top of the hour, so the schedule is
+hourly and off the hour: a dropped run costs an hour. Runs share one concurrency group, so a run
+that outlasts the hour, or a manual run, waits for the one in progress instead of racing it.
 
 ## Post-upgrade `uv lock`
 
