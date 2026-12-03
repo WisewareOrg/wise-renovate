@@ -2,7 +2,8 @@ name: renovate
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    # Hourly, off the top of the hour: GitHub drops scheduled runs under load, busiest at :00.
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       dryRun:
@@ -16,6 +17,11 @@ on:
         default: none
 
 permissions: {}
+
+# One run at a time: a run that outlasts the hour queues the next rather than racing it.
+concurrency:
+  group: renovate
+  cancel-in-progress: false
 
 jobs:
   renovate:
