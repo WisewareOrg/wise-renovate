@@ -32,7 +32,7 @@ repository extends.
 | PR creation | `immediate` — a PR opens as soon as Renovate finds an eligible update; the release-age check is enforced through `internalChecksFilter: strict` (Renovate's default), which filters out candidate versions that have not yet passed their minimum release age, so none is proposed |
 | Dependency Dashboard | enabled |
 | PR limits | none — `prHourlyLimit` and `prConcurrentLimit` are `0`, overriding Renovate's built-in 2 per hour and 10 open, so every eligible update opens its PR on the run that finds it |
-| Lock file maintenance | enabled — every lockfile Renovate finds, wherever it sits, is regenerated on every scheduler run that lands on Monday (UTC), so a Monday can bring more than one lock-file-maintenance PR, and a transitive dependency pinned only in a lockfile still picks up published fixes |
+| Lock file maintenance | enabled — every lockfile Renovate finds, wherever it sits, is regenerated on every scheduler run that lands on Monday (UTC), and the runner runs hourly, so a Monday commonly brings more than one lock-file-maintenance PR, and a transitive dependency pinned only in a lockfile still picks up published fixes |
 | Digest pinning | GitHub Actions and Docker image references are pinned to digests (`helpers:pinGitHubActionDigests`, `docker:pinDigests`) |
 | Grouping | `node` — the node-version and Docker datasources for the `node` package, plus the github-releases datasource for `actions/node-versions` (how the `github-actions` manager reports `setup-node`'s `with: node-version`), are grouped into one PR, so `engines.node`, `setup-node`, and a Dockerfile base image move together; `wise-ci` — every `WisewareOrg/wise-ci` dependency a consumer carries, whether a `uses: WisewareOrg/wise-ci/<check>@<sha>` action pin (tracked by a custom regex manager against the `git-refs` datasource) or a `tool.uv.sources` git dependency, is grouped into one PR. The built-in `github-actions` manager is disabled for `WisewareOrg/wise-ci` so it can never open a second, ungrouped update for the same pin |
 | Base | [`config:recommended`](https://docs.renovatebot.com/presets-config/#configrecommended) |
@@ -97,10 +97,11 @@ The `dryRun` input selects Renovate's dry-run mode for that run:
 - `full` — a complete dry run: logs what would happen without pushing branches, opening PRs, or
   writing the Dependency Dashboard issue
 
-The scheduled run (hourly at 17 minutes past, `17 * * * *`) never sets a dry-run mode. GitHub runs
-schedules best effort and drops runs under load, busiest at the top of the hour, so the schedule is
-hourly and off the hour: a dropped run costs an hour. Runs share one concurrency group, so a run
-that outlasts the hour, or a manual run, waits for the one in progress instead of racing it.
+The scheduled run (hourly, off the top of the hour) never sets a dry-run mode. GitHub runs schedules
+best effort and drops runs under load, busiest at the top of the hour, so the schedule is hourly and
+off the hour: a dropped run costs an hour. Runs share one concurrency group, so no two runs overlap.
+The group holds one waiting run at most: a run queued behind the one in progress is replaced by the
+next one queued, so a manual dispatch can be superseded by the next scheduled run.
 
 ## Post-upgrade `uv lock`
 
