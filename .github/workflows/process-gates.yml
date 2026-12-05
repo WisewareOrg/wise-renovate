@@ -1,10 +1,10 @@
 name: process-gates
 
 # Satisfies the `process-gates` ruleset's required-status-check contexts (`check-branch`,
-# `pr-title`, `repo-floor`, `check-python-floor`, `check-python`) from WisewareOrg/.github's
-# repository-floor.yml (PROC-011, PROC-015). Each job is top-level and named for its context, so
-# GitHub reports it bare. `edited` re-runs pr-title when the title changes, as WiseKiosk's caller
-# does. No `merge_group`: wise-renovate has no merge queue.
+# `pr-title`, `repo-floor`, `check-python-floor`, `check-python`); the first three come from
+# WisewareOrg/.github's repository-floor.yml (PROC-011). Each job is top-level and named for its
+# context, so GitHub reports it bare. `edited` re-runs pr-title when the title changes, as
+# WiseKiosk's caller does. No `merge_group`: wise-renovate has no merge queue.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
