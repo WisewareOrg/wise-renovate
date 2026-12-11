@@ -5,5 +5,9 @@
   "requireConfig": "required",
   "autodiscover": true,
   "autodiscoverFilter": ["WisewareOrg/*"],
-  "allowedCommands": ["^uv lock$"]
+  "allowedCommands": ["^uv lock$"],
+  "customEnvVariables": {
+    "MISE_NODE_COMPILE": "false",
+    "MISE_PYTHON_COMPILE": "false"
+  }
 }
