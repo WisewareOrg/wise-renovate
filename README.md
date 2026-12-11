@@ -148,20 +148,26 @@ the lock stays stale without an error.
 `config.json` sets `customEnvVariables` to `MISE_NODE_COMPILE=false` and `MISE_PYTHON_COMPILE=false`:
 when Renovate regenerates a `mise.lock`, node and python resolve to upstream prebuilt releases only,
 never a source build. The organization runs prebuilt runtimes only, and a repository states that in
-its `mise.toml` as `node.compile = false` and `python.compile = false`.
+its `mise.toml`:
+
+```toml
+[settings]
+node.compile = false
+python.compile = false
+```
 
 - **Renovate runs `mise lock` in mise's safe mode (`MISE_SAFE=1`), which ignores project
-  `[settings]`.** Without these variables the bot never sees a repository's `compile = false`: its
-  lock drops node's `[tools.node.options] compile = "false"` block and records source builds in
-  place of prebuilt ones, so CI's mise, which does read the setting, fails with
-  `node@<version> is not in the lockfile`. Safe mode still honours environment variables, so these
-  restore the setting for the bot's runs.
-- **A repository that pins node or python through mise sets both to `false` in its `mise.toml`.** The
-  bot's lock records node's `compile = "false"` options for every repository, so one that leaves the
-  setting unset gets the same `not in the lockfile` failure in reverse.
-- **`customEnvVariables` is runner-global**, like `allowedCommands`: it takes effect on the next
-  scheduled run after this repository's default branch gains it, with no preset tag bump in
-  consumers.
+  `[settings]`** (mise's `settings.toml`, `[safe]`, as of mise 2026.12.4). Without these variables
+  the bot never sees a repository's `compile = false`: its lock drops node's
+  `[tools.node.options] compile = "false"` block and records source builds in place of prebuilt
+  ones, so CI's mise, which does read the setting, fails with `node@<version> is not in the
+  lockfile`. Safe mode still honours environment variables, so these restore the setting for the
+  bot's runs.
+- **A repository that pins node or python through mise sets both under `[settings]`.** The bot's lock
+  records node's `compile = "false"` options for every repository; a repository that leaves the
+  setting unset has CI's mise look for an entry without those options, find none, and fail with
+  the same `not in the lockfile` error.
+- **`customEnvVariables` is runner-global**, and takes effect the way `allowedCommands` does (above).
 
 ## Releasing the preset
 
