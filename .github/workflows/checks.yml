@@ -22,4 +22,4 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: WisewareOrg/wise-ci/check-eol@656d889fd170075241504e7601cbf9a3ad6d6fba
+      - uses: WisewareOrg/wise-ci/check-eol@56a46243cf64afe03557607fbcba6b3d5b4d00a6
