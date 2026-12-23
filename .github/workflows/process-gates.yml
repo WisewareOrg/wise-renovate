@@ -1,11 +1,11 @@
 name: process-gates
 
 # Satisfies the `process-gates` ruleset's floor contexts (`check-branch`, `pr-title`, `repo-floor`;
-# PROC-011), each run through the one `wise-ci` entry. `edited` re-runs pr-title when the title
-# changes. No `merge_group`: wise-renovate has no merge queue.
+# PROC-011), each run through the one `wise-ci` entry. No `edited`: pr_title reads the pull request's
+# current title from the API on `pull_request`, so a title fix needs a re-run. Each job runs a check
+# the `wise-ci` job also runs. No `merge_group`: wise-renovate has no merge queue.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
 
 permissions: {}
 
@@ -19,7 +19,6 @@ jobs:
   check-branch:
     name: check-branch
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -32,7 +31,7 @@ jobs:
           version: "0.14.0"
           enable-cache: false
 
-      - name: Run branch
+      - name: branch
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run --locked wise-ci branch
@@ -40,7 +39,6 @@ jobs:
   pr-title:
     name: pr-title
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read # reads the PR's current title from the API
@@ -54,7 +52,7 @@ jobs:
           version: "0.14.0"
           enable-cache: false
 
-      - name: Run pr_title
+      - name: pr_title
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run --locked wise-ci pr_title
@@ -62,7 +60,6 @@ jobs:
   repo-floor:
     name: repo-floor
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -75,7 +72,7 @@ jobs:
           version: "0.14.0"
           enable-cache: false
 
-      - name: Run repo_floor
+      - name: repo_floor
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run --locked wise-ci repo_floor
