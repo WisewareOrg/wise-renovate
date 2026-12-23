@@ -1,10 +1,8 @@
 name: process-gates
 
-# Satisfies the `process-gates` ruleset's required-status-check contexts (`check-branch`,
-# `pr-title`, `repo-floor`, `check-python-floor`, `check-python`); the first three come from
-# WisewareOrg/.github's repository-floor.yml (PROC-011). Each job is top-level and named for its
-# context, so GitHub reports it bare. `edited` re-runs pr-title when the title changes, as
-# WiseKiosk's caller does. No `merge_group`: wise-renovate has no merge queue.
+# Satisfies the `process-gates` ruleset's floor contexts (`check-branch`, `pr-title`, `repo-floor`;
+# PROC-011), each run through the one `wise-ci` entry. `edited` re-runs pr-title when the title
+# changes. No `merge_group`: wise-renovate has no merge queue.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
@@ -17,36 +15,54 @@ concurrency:
 
 jobs:
   # Every job's `name:` equals its id, which is also the required-status-check context the
-  # `process-gates` ruleset names. The two Python checks list tracked files, so they check out; the
-  # others carry what they run.
+  # `process-gates` ruleset names.
   check-branch:
     name: check-branch
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
-      - uses: WisewareOrg/wise-ci/check-branch@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false
+
+      - name: Run branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --locked wise-ci branch
 
   pr-title:
     name: pr-title
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read # reads the PR's current title from the API
     steps:
-      - uses: WisewareOrg/wise-ci/pr-title@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false
+
+      - name: Run pr_title
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --locked wise-ci pr_title
 
   repo-floor:
     name: repo-floor
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: WisewareOrg/wise-ci/repo-floor@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
-
-  check-python-floor:
-    name: check-python-floor
-    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -54,16 +70,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: WisewareOrg/wise-ci/check-python-floor@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
-
-  check-python:
-    name: check-python
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          persist-credentials: false
+          version: "0.14.0"
+          enable-cache: false
 
-      - uses: WisewareOrg/wise-ci/check-python@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
+      - name: Run repo_floor
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --locked wise-ci repo_floor

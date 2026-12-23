@@ -1,0 +1,14 @@
+[project]
+name = "wise-renovate"
+version = "0.0.0"
+description = "Tooling-only project: pins the wise-ci check entry."
+requires-python = ">=3.12"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["wise-ci"]
+
+[tool.uv.sources]
+wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "4bfd7577007fb574cfb88a498186b89bee06c7b8" }
