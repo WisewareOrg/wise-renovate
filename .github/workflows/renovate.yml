@@ -50,6 +50,7 @@ jobs:
 
       - name: Carry the dispatch dry-run mode into the Renovate step
         if: github.event_name == 'workflow_dispatch' && inputs.dryRun != 'none'
+        shell: bash
         env:
           DRY_RUN: ${{ inputs.dryRun }}
         run: echo "RENOVATE_DRY_RUN=${DRY_RUN}" >> "$GITHUB_ENV"
