@@ -37,11 +37,22 @@ jobs:
         with:
           client-id: ${{ secrets.RENOVATE_APP_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] -- Renovate autodiscovers every repository of the organization, so the token must reach them all
+          permission-checks: write
+          permission-statuses: write
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-workflows: write
+          permission-administration: read
+          permission-vulnerability-alerts: read
+          permission-members: read
 
       - name: Carry the dispatch dry-run mode into the Renovate step
         if: github.event_name == 'workflow_dispatch' && inputs.dryRun != 'none'
-        run: echo "RENOVATE_DRY_RUN=${{ inputs.dryRun }}" >> "$GITHUB_ENV"
+        env:
+          DRY_RUN: ${{ inputs.dryRun }}
+        run: echo "RENOVATE_DRY_RUN=${DRY_RUN}" >> "$GITHUB_ENV"
 
       - uses: renovatebot/github-action@ebcbb513d07ead4d9c0c2139064301db05e84a3e # v46.3.15
         with:
