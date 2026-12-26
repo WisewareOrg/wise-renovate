@@ -76,6 +76,9 @@ enrolment — no change lands in this repository.
    | Metadata | Read |
 
    Homepage URL, callback URL, and webhook can be left disabled or filled with a placeholder value.
+
+   The workflow's `permission-*` inputs must list every permission Renovate uses: a permission
+   granted to the App and not listed there is not in the token.
 3. Install the App on this repository and on every `WisewareOrg` repository autodiscovery should
    reach — `autodiscoverFilter` matches `WisewareOrg/*`, so that is every repository the App can
    see.
