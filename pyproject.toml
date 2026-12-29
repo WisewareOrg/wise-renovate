@@ -11,4 +11,4 @@ package = false
 dev = ["wise-ci"]
 
 [tool.uv.sources]
-wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "389040b5409ef2eb0f321b96f1e4ff8b749be5be" }
+wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "1500301cda8ae8271102e240e70e8d041e9cc642" }
