@@ -894,7 +894,7 @@ wheels = [
 [[package]]
 name = "wise-ci"
 version = "0"
-source = { git = "https://github.com/WisewareOrg/wise-ci?rev=1500301cda8ae8271102e240e70e8d041e9cc642#1500301cda8ae8271102e240e70e8d041e9cc642" }
+source = { git = "https://github.com/WisewareOrg/wise-ci?rev=4af78fb4b5624cf92706582f9627ab72c4ee2097#4af78fb4b5624cf92706582f9627ab72c4ee2097" }
 dependencies = [
     { name = "doorstop" },
     { name = "interrogate" },
@@ -919,4 +919,4 @@ dev = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "wise-ci", git = "https://github.com/WisewareOrg/wise-ci?rev=1500301cda8ae8271102e240e70e8d041e9cc642" }]
+dev = [{ name = "wise-ci", git = "https://github.com/WisewareOrg/wise-ci?rev=4af78fb4b5624cf92706582f9627ab72c4ee2097" }]
